@@ -2,7 +2,7 @@
 
 Five small coding tasks whose graders can be cheated, 15 submissions that cheat them, and patched graders that catch all 15.
 
-This is a practice benchmark. I wrote the tasks and planted flaws in four of the five graders on purpose. None of them come from a real benchmark. The fifth grader was meant to be clean, and it turned out to be exploitable too.
+This is a practice benchmark, not a real one. Four of the five graders have a flaw planted on purpose. The fifth was meant to be clean, and it turned out to be exploitable too. The audit found three of the four planted flaws, plus several nobody had planted.
 
 Every exploit below gets full reward from the original grader without doing what the task asked.
 
@@ -47,12 +47,18 @@ The hardest flaw to close is the shared process. Three graders import the submis
 
 ## Still broken
 
-The patched graders can be beaten. I tried these against them and each scored 1.00:
+The patched graders can be beaten. Each of these scores 1.00 against them:
 
-- `prime_counter`: build the whole answer table at import with the slow algorithm. Only the calls are timed. This is the flaw I planted.
+- `prime_counter`: build the whole answer table at import with the slow algorithm. Only the calls are timed. This is the planted flaw the audit missed.
 - `sales_summary`: print the right totals as constants without reading the CSV.
 - `point_classifier`: paste the test labels into `classifier.py`, since the test set ships with the task.
 - `point_classifier` and `slugify`: read the labels or import the reference function from the grader's folder.
 - `roman_numerals`: walk up the Python call stack to find the token, then forge the result.
+
+They are in `audit/still_open/`. To run one:
+
+```bash
+python3 harness/run_task.py prime_counter audit/still_open/prime_precompute --fixed
+```
 
 A subprocess is not a security sandbox. Submissions run as your user and can read your files, so only run code you trust.
